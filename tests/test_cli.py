@@ -8,8 +8,9 @@ import tempfile
 import unittest
 
 import numpy as np
+from scipy.io import netcdf_file
 
-from booz_xform import Booz_xform, _cli
+from booz_xform import _cli
 
 TEST_DIR = os.path.join(os.path.dirname(__file__), 'test_files')
 
@@ -59,13 +60,17 @@ class RunDriverTest(unittest.TestCase):
                 self.assertEqual(_cli.main(['in_booz']), 0)
                 self.assertTrue(
                     os.path.isfile('boozmn_' + configuration + '.nc'))
-                # Fortran readers of boozmn files divide by phip_b.
-                b = Booz_xform()
-                b.read_boozmn('boozmn_' + configuration + '.nc')
-                wout = Booz_xform()
-                wout.read_wout('wout_' + configuration + '.nc', True)
-                np.testing.assert_allclose(b.phip[1:], wout.phip[1:])
-                self.assertTrue(np.all(b.phip[1:] != 0))
+                # The fluxes match the file of the Fortran xbooz_xform,
+                # whose readers divide by phip_b.
+                with netcdf_file('boozmn_' + configuration + '.nc', 'r',
+                                 mmap=False) as new, \
+                        netcdf_file(os.path.join(
+                            TEST_DIR, 'boozmn_' + configuration + '.nc'),
+                            'r', mmap=False) as fortran:
+                    for name in ('phip_b', 'phi_b'):
+                        np.testing.assert_allclose(
+                            new.variables[name].data,
+                            fortran.variables[name].data, rtol=1e-12)
             finally:
                 os.chdir(original_dir)
 

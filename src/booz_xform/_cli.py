@@ -95,7 +95,7 @@ def main(argv=None):
     mboz, nboz, extension, compute_surfs = _parse_input_file(argv[0])
 
     b = Booz_xform()
-    # The fluxes and the pressure, so that phi_b, phip_b, chi_b and pres_b
+    # Read the fluxes and the pressure, so that phi_b, phip_b, chi_b and pres_b
     # hold data as in the Fortran xbooz_xform, whose readers divide by phip_b.
     b.read_wout("wout_" + extension + ".nc", True)
 

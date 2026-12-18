@@ -75,7 +75,7 @@ int booz_xform::driver(int argc, char* argv[]) {
   // Done reading input file. Now set up the calculation.
 
   booz_xform::Booz_xform booz;
-  // The fluxes and the pressure, so that phi_b, phip_b, chi_b and pres_b
+  // Read the fluxes and the pressure, so that phi_b, phip_b, chi_b and pres_b
   // hold data as in the Fortran xbooz_xform, whose readers divide by phip_b.
   booz.read_wout("wout_" + extension + ".nc", true);
 
